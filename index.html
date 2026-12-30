@@ -549,11 +549,13 @@
   <h2>Ports</h2>
   <div class="table-wrap">
     <table class="projects">
+      <tr><td class="name"><a href="#new-leaf">Animal Crossing: New Leaf</a></td><td>New Leaf running natively on the Vita</td><td class="note" data-release="acnl-vita">1.0</td></tr>
+      <tr><td class="name"><a href="#sm63">Super Mario 63</a></td><td>The Flash classic on the Vita</td><td class="note" data-release="sm63-vita">1.0</td></tr>
       <tr><td class="name"><a href="#vkquake2">vkQuake2</a></td><td>Vulkan Quake II on the Vita</td><td class="note" data-release="vkquake2-vita">v1.1</td></tr>
       <tr><td class="name"><a href="#supertux">SuperTux</a></td><td>SuperTux 0.7 on the Vita</td><td class="note" data-release="supertux-vita">v1.0</td></tr>
-      <tr><td class="name"><a href="#aleph-one">Aleph One</a></td><td>Marathon on the Vita</td><td class="note" data-release="Aleph-One-PsVita">v2.1.1</td></tr>
-      <tr><td class="name"><a href="https://github.com/DrDecki/taisei-vita">Taisei</a></td><td>Touhou fangame</td><td class="note">working on it</td></tr>
-      <tr><td class="name"><a href="https://github.com/DrDecki/corsixth-vita">CorsixTH</a></td><td>Theme Hospital</td><td class="note">working on it</td></tr>
+      <tr><td class="name"><a href="#aleph-one">Aleph One</a></td><td>Marathon on the Vita</td><td class="note" data-release="alephone-vita">3.0</td></tr>
+      <tr><td class="name"><a href="https://drdecki.itch.io/dinoscape-3d-psvita">Dinoscape 3D</a></td><td>MrLuchs' dino runner on the Vita</td><td class="note">1.0</td></tr>
+      <tr><td class="name"><a href="https://drdecki.itch.io/infinitegame-psvita">InfiniteGame</a></td><td>MrLuchs' endless landscape on the Vita</td><td class="note">1.0</td></tr>
     </table>
   </div>
 
@@ -561,6 +563,7 @@
   <div class="table-wrap">
     <table class="projects">
       <tr><td class="name"><a href="https://drdecki.itch.io/deckis-platformer">Deckis Platformer</a></td><td>A platformer that builds itself. Every run is a new randomly generated level.</td><td class="note">PS Vita</td></tr>
+      <tr><td class="name"><a href="https://drdecki.itch.io/curious-the-end-of-the-cube">Curious: The End of the Cube</a></td><td>A very big cube, taken apart one tap at a time.</td><td class="note">PS Vita</td></tr>
       <tr><td class="name"><a href="https://drdecki.itch.io/snake">Snake</a></td><td>Snake, but it fights back.</td><td class="note">Browser</td></tr>
     </table>
   </div>
@@ -569,11 +572,80 @@
   <div class="table-wrap">
     <table class="projects">
       <tr><td class="name"><a href="https://github.com/DrDecki/vkvita">VkVita</a></td><td>Vulkan-style graphics library for Vita homebrew</td><td class="note"></td></tr>
-      <tr><td class="name"><a href="https://github.com/DrDecki/psychonauts-decomp">psychonauts-decomp</a></td><td>Decompilation of Psychonauts</td><td class="note">working on it</td></tr>
       <tr><td class="name"><a href="https://github.com/DrDecki/VitaHomebrewDB">VitaHomebrewDB</a></td><td>Homebrew catalog for Vita and PSP</td><td class="note"></td></tr>
       <tr><td class="name"><a href="https://github.com/DrDecki/mgs3-crouch-walk-mod-vita">MGS3 Crouch Walk</a></td><td>Crouch walk mod for the HD Collection</td><td class="note"></td></tr>
     </table>
   </div>
+</div>
+
+<div class="contents port" id="page-new-leaf" hidden>
+  <p>A native port of Animal Crossing: New Leaf. It runs in 960x544 at 30 FPS with 4x MSAA and uses the language of your Vita (English, French, German, Italian or Spanish).</p>
+
+  <div class="box" data-release-box="acnl-vita">
+    <div class="box-title">Latest release <a href="https://github.com/DrDecki/acnl-vita/releases">all releases</a></div>
+    <div class="box-body">Loading...</div>
+  </div>
+
+  <h2>Installation</h2>
+  <p>You need the European version of the game (not Welcome amiibo), a 3DS with <a href="https://github.com/d0k3/GodMode9/releases">GodMode9</a> and Python 3 on your PC. The game data is not included.</p>
+  <ol>
+    <li>Install <a href="https://github.com/bythos14/kubridge/releases">kubridge</a> 0.3 or newer: copy <code>kubridge.skprx</code> to <code>ur0:tai/</code>, add it below <code>*KERNEL</code> in <code>ur0:tai/config.txt</code> and restart.</li>
+    <li>Dump the game and two system files with GodMode9. The <a href="https://github.com/DrDecki/acnl-vita#files-to-dump">README</a> lists where to find them.</li>
+    <li>Unzip <code>acnl-prepare.zip</code>, put the three files next to <code>prepare.py</code> and run <code>python prepare.py game.cxi mii.app words.app</code> with their names.</li>
+    <li>Copy the <code>acnl</code> folder it creates into <code>ux0:data/</code>.</li>
+    <li>Install <code>acnl.vpk</code> with VitaShell.</li>
+  </ol>
+
+  <h2>Controls</h2>
+  <div class="table-wrap">
+    <table class="small">
+      <tr><td>Circle, Cross, Triangle, Square</td><td>A, B, X, Y</td></tr>
+      <tr><td>L</td><td>Swap the two screens</td></tr>
+      <tr><td>R</td><td>Show or hide the small screen</td></tr>
+      <tr><td>Start</td><td>Save</td></tr>
+      <tr><td>Right stick</td><td>Camera</td></tr>
+      <tr><td>Select + L or R</td><td>L or R of the 3DS</td></tr>
+      <tr><td>Select + D-pad up or down</td><td>More or less MSAA</td></tr>
+      <tr><td>L + R + Start + Select</td><td>Quit</td></tr>
+    </table>
+  </div>
+
+  <p>Online and local multiplayer don't work.</p>
+</div>
+
+<div class="contents port" id="page-sm63" hidden>
+  <p>A native port of Super Mario 63, the Flash game by Runouw, based on <a href="https://github.com/Rena-Studios/sm63_3ds">Super Mario 63 3DS</a> by Renalee5. The whole game is in it, including Luigi, the Level Designer and all five languages.</p>
+
+  <div class="box" data-release-box="sm63-vita">
+    <div class="box-title">Latest release <a href="https://github.com/DrDecki/sm63-vita/releases">all releases</a></div>
+    <div class="box-body">Loading...</div>
+  </div>
+
+  <h2>Installation</h2>
+  <p>You need a PS Vita or PS TV with HENkaku or Enso, VitaShell and <code>libshacccg.suprx</code>, which you can get with <a href="https://github.com/Rinnegatamante/ShaRKBR33D">ShaRKBR33D</a>.</p>
+  <ol>
+    <li>Install <code>sm63.vpk</code> with VitaShell. The game data is inside the VPK.</li>
+    <li>Start the game.</li>
+  </ol>
+  <p>Saves and settings go to <code>ux0:data/sm63</code>.</p>
+
+  <h2>Controls</h2>
+  <div class="table-wrap">
+    <table class="small">
+      <tr><td>D-pad or left stick</td><td>Move, tap twice to run</td></tr>
+      <tr><td>Up</td><td>Enter doors and paintings</td></tr>
+      <tr><td>Down</td><td>Dive, enter pipes</td></tr>
+      <tr><td>Cross, Circle</td><td>Jump</td></tr>
+      <tr><td>Square</td><td>Spin</td></tr>
+      <tr><td>L</td><td>Ground pound, read signs and talk</td></tr>
+      <tr><td>R</td><td>FLUDD</td></tr>
+      <tr><td>Triangle</td><td>Switch nozzle</td></tr>
+      <tr><td>Right stick up, down</td><td>Zoom</td></tr>
+      <tr><td>Start</td><td>Pause</td></tr>
+    </table>
+  </div>
+
+  <p>The Level Designer and the controls are explained in the <a href="https://github.com/DrDecki/sm63-vita">README on GitHub</a>.</p>
 </div>
 
 <div class="contents port" id="page-vkquake2" hidden>
@@ -647,8 +719,8 @@
 <div class="contents port" id="page-aleph-one" hidden>
   <p>A native port of Aleph One, the open source engine behind Bungie's Marathon, Marathon 2: Durandal and Marathon Infinity. It also runs fan made scenarios like Eternal, Rubicon X or Marathon Phoenix.</p>
 
-  <div class="box" data-release-box="Aleph-One-PsVita">
-    <div class="box-title">Latest release <a href="https://github.com/DrDecki/Aleph-One-PsVita/releases">all releases</a></div>
+  <div class="box" data-release-box="alephone-vita">
+    <div class="box-title">Latest release <a href="https://github.com/DrDecki/alephone-vita/releases">all releases</a></div>
     <div class="box-body">Loading...</div>
   </div>
 
@@ -681,7 +753,7 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
     </table>
   </div>
 
-  <p>The full cheat list is in the <a href="https://github.com/DrDecki/Aleph-One-PsVita">README on GitHub</a>.</p>
+  <p>The full cheat list is in the <a href="https://github.com/DrDecki/alephone-vita">README on GitHub</a>.</p>
 </div>
 
 <div class="contents" id="page-vhdb" hidden>
@@ -716,7 +788,7 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
 
 <div class="contents" id="page-app" hidden></div>
 
-<div class="footer">Last updated November 2026</div>
+<div class="footer">Last updated December 2026</div>
 
 <!-- for showing the READMEs of homebrews on their pages -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
@@ -746,7 +818,7 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
 
   // tabs and port pages
   const pages = { main: "Hi, I'm DrDecki", vhdb: 'VitaHomebrewDB', repos: 'Repositories' };
-  const ports = { vkquake2: 'vkQuake2', supertux: 'SuperTux', 'aleph-one': 'Aleph One' };
+  const ports = { 'new-leaf': 'Animal Crossing: New Leaf', sm63: 'Super Mario 63', vkquake2: 'vkQuake2', supertux: 'SuperTux', 'aleph-one': 'Aleph One' };
 
   function showPage(name) {
     // homebrew pages look like #app-1234, the number is the id in the catalog

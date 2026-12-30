@@ -486,6 +486,7 @@
     }
 
     #section,
+    #category,
     #sort {
       margin: 0 0 0 4px;
       padding: 3px 6px;
@@ -498,6 +499,7 @@
     }
 
     label[for="section"],
+    label[for="category"],
     label[for="sort"] {
       margin-left: 8px;
       font-size: 13px;
@@ -767,6 +769,14 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
   <input id="search" type="search" placeholder="Search name or author">
   <label for="section">Show</label>
   <select id="section"></select>
+  <label for="category">Category</label>
+  <select id="category">
+    <option value="">All categories</option>
+    <option value="1">Original games</option>
+    <option value="2">Game ports</option>
+    <option value="4">Utilities</option>
+    <option value="5">Emulators</option>
+  </select>
   <label for="sort">Sort by</label>
   <select id="sort">
     <option value="date">Recently updated</option>
@@ -1110,12 +1120,20 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
 
     const only = document.getElementById('section').value;
 
+    // plugins and PC tools have no categories, so the box is hidden there
+    const box = document.getElementById('category');
+    const selected = sections.find(section => section.title === only);
+    const sorted = !selected || selected.rows.filter(row => row.app && categories[row.app.type]).length > 1;
+    box.hidden = box.labels[0].hidden = !sorted;
+    const category = sorted ? box.value : '';
+
     for (const section of sections) {
       if (only && section.title !== only) continue;
 
       const wide = section.title.startsWith('PSP') ? ' wide' : '';
       let rows = '';
       for (const row of sortRows(section.rows)) {
+        if (category && (!row.app || row.app.type !== category)) continue;
         all++;
         if (search && !(row.cells[0] + ' ' + row.cells[1]).toLowerCase().includes(search)) continue;
         shown++;
@@ -1332,6 +1350,7 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
 
   document.getElementById('sort').addEventListener('change', showCatalog);
   document.getElementById('section').addEventListener('change', showCatalog);
+  document.getElementById('category').addEventListener('change', showCatalog);
   document.getElementById('search').addEventListener('input', showCatalog);
   const catalogLoaded = loadCatalog();
 

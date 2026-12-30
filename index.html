@@ -472,6 +472,33 @@
       vertical-align: middle;
     }
 
+    /* column headers that sort the list */
+    #catalog th button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #more {
+      display: block;
+      margin: 10px auto;
+      padding: 4px 16px;
+      border: 1px solid var(--input-line);
+      border-radius: 12px;
+      background: var(--input);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #section:disabled {
+      opacity: 0.5;
+    }
+
     #search {
       margin: 12px 0;
       padding: 4px 10px;
@@ -518,6 +545,45 @@
       text-align: right;
       font-size: 11px;
       color: var(--footer-text);
+    }
+
+    /* on phones only name, version and download fit */
+    @media (max-width: 600px) {
+      #search,
+      #section,
+      #category,
+      #sort {
+        display: block;
+        width: 100%;
+        margin: 4px 0 8px;
+      }
+
+      label[for="section"],
+      label[for="category"],
+      label[for="sort"] {
+        display: block;
+        margin: 0;
+      }
+
+      #count {
+        margin: 0;
+      }
+
+      #catalog th:nth-child(2), #catalog td:nth-child(2),
+      #catalog th:nth-child(4), #catalog td:nth-child(4),
+      #catalog th:nth-child(5), #catalog td:nth-child(5),
+      #catalog th:nth-child(7), #catalog td:nth-child(7) {
+        display: none;
+      }
+
+      #catalog th, #catalog td {
+        padding: 5px 6px;
+      }
+
+      #catalog .name {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
   </style>
 </head>
@@ -787,6 +853,7 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
   <span id="count">Loading...</span>
 
   <div id="catalog"></div>
+  <button id="more" type="button" hidden>Show more</button>
   <p id="total" class="note"></p>
 </div>
 
@@ -830,10 +897,21 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
   const pages = { main: "Hi, I'm DrDecki", vhdb: 'VitaHomebrewDB', repos: 'Repositories' };
   const ports = { 'new-leaf': 'Animal Crossing: New Leaf', sm63: 'Super Mario 63', vkquake2: 'vkQuake2', supertux: 'SuperTux', 'aleph-one': 'Aleph One' };
 
+  // where the catalog list was scrolled to, so it's still there when coming back from a homebrew page
+  let current = '';
+  let listPosition = 0;
+  history.scrollRestoration = 'manual';
+  window.addEventListener('scroll', () => {
+    if (current === 'vhdb') listPosition = window.scrollY;
+  });
+
   function showPage(name) {
+    name = name.split('/')[0];
     // homebrew pages look like #app-1234, the number is the id in the catalog
     const app = name.startsWith('app-') ? name.slice(4) : null;
     if (!app && !pages[name] && !ports[name]) name = 'main';
+
+    current = app ? location.hash.slice(1) : name;
 
     // the page ids start with page- so the browser doesn't jump down to them
     for (const page of [...Object.keys(pages), ...Object.keys(ports)]) {
@@ -859,8 +937,13 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
   }
 
   window.addEventListener('hashchange', () => {
+    const before = current;
     showPage(location.hash.slice(1));
-    window.scrollTo(0, 0);
+    if (current === 'vhdb') {
+      readLink();
+      writeLink();
+    }
+    window.scrollTo(0, current === 'vhdb' && before.startsWith('app-') ? listPosition : 0);
   });
 
   // latest GitHub release of a port, kept for 10 minutes like the repo list
@@ -1100,25 +1183,49 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
     return parseFloat(match[1]) * (unit === 'GB' ? 1024 : unit === 'KB' ? 1 / 1024 : 1);
   }
 
+  // only 100 entries at first, the button adds 100 more
+  const step = 100;
+  let limit = step;
+  let reverse = false;
+
   function sortRows(rows) {
     const by = document.getElementById('sort').value;
     const name = (a, b) => a.cells[0].localeCompare(b.cells[0]);
 
-    return [...rows].sort((a, b) => {
+    const sorted = [...rows].sort((a, b) => {
       if (by === 'date') return b.changed.localeCompare(a.changed) || b.id - a.id;
       if (by === 'size') return b.size - a.size || name(a, b);
       if (by === 'author') return a.cells[1].localeCompare(b.cells[1]) || name(a, b);
       return name(a, b);
     });
+    return reverse ? sorted.reverse() : sorted;
+  }
+
+  function tableHeader(cells) {
+    const keys = { Name: 'name', Author: 'author', Updated: 'date', Size: 'size' };
+    const by = document.getElementById('sort').value;
+
+    return cells.map(cell => {
+      const key = keys[cell];
+      if (!key) return `<th>${escape(cell)}</th>`;
+      // names and authors start at A, dates and sizes start with the biggest
+      const up = (key === 'name' || key === 'author') !== reverse;
+      const arrow = key === by ? (up ? ' &#9650;' : ' &#9660;') : '';
+      return `<th><button type="button" data-sort="${key}">${escape(cell)}${arrow}</button></th>`;
+    }).join('');
   }
 
   function showCatalog() {
-    const search = document.getElementById('search').value.toLowerCase();
+    const search = document.getElementById('search').value.trim().toLowerCase();
+    const select = document.getElementById('section');
     let html = '';
     let shown = 0;
     let all = 0;
+    let left = limit;
 
-    const only = document.getElementById('section').value;
+    // a search looks through every section
+    select.disabled = search !== '';
+    const only = search ? '' : select.value;
 
     // plugins and PC tools have no categories, so the box is hidden there
     const box = document.getElementById('category');
@@ -1131,13 +1238,19 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
       if (only && section.title !== only) continue;
 
       const wide = section.title.startsWith('PSP') ? ' wide' : '';
-      let rows = '';
-      for (const row of sortRows(section.rows)) {
-        if (category && (!row.app || row.app.type !== category)) continue;
+      const matches = sortRows(section.rows).filter(row => {
+        if (category && (!row.app || row.app.type !== category)) return false;
         all++;
-        if (search && !(row.cells[0] + ' ' + row.cells[1]).toLowerCase().includes(search)) continue;
-        shown++;
+        return !search || (row.cells[0] + ' ' + row.cells[1]).toLowerCase().includes(search);
+      });
+      shown += matches.length;
 
+      const visible = matches.slice(0, left);
+      left -= visible.length;
+      if (!visible.length) continue;
+
+      let rows = '';
+      for (const row of visible) {
         // the update date goes in its own column right after the version
         const cells = [...row.cells.slice(0, 3), row.changed ? localTime(row.changed).slice(0, 10) : row.date, ...row.cells.slice(3)];
         // the icon goes in front of the name, an empty spot keeps the names lined up
@@ -1146,13 +1259,12 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
           : `<span class="icon${wide}"></span>`;
         rows += '<tr>' + cells.map((cell, i) => `<td${i === 0 ? ' class="name"' : i === 3 ? ' class="note"' : i === 4 ? ' class="download"' : ''}>${i === 0 ? icon + appLink(row, cell) : markdown(cell)}</td>`).join('') + '</tr>';
       }
-      if (!rows) continue;
 
       const header = [...section.header.slice(0, 3), 'Updated', ...section.header.slice(3)];
       html += `<h2>${escape(section.title)}</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr>${header.map(cell => `<th>${escape(cell)}</th>`).join('')}</tr></thead>
+            <thead><tr>${tableHeader(header)}</tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>`;
@@ -1160,6 +1272,60 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
 
     document.getElementById('catalog').innerHTML = html;
     document.getElementById('count').textContent = `${shown} of ${all} entries`;
+    document.getElementById('more').hidden = shown <= limit;
+  }
+
+  // the filters are kept in the link, like #vhdb/show=plugins&sort=name, so it can be shared
+  function slug(title) {
+    return title.replace(/\s*\(\d+\)$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  }
+
+  function filterQuery() {
+    const query = new URLSearchParams();
+    const show = document.getElementById('section').value;
+    const category = document.getElementById('category');
+    const sort = document.getElementById('sort').value;
+    const search = document.getElementById('search').value.trim();
+
+    if (sections.length && show !== sections[0].title) query.set('show', slug(show));
+    if (category.value && !category.hidden) query.set('category', category.value);
+    if (sort !== 'date') query.set('sort', sort);
+    if (reverse) query.set('reverse', '1');
+    if (search) query.set('q', search);
+    return query.toString();
+  }
+
+  function writeLink() {
+    if (!sections.length || document.getElementById('page-vhdb').hidden) return;
+    const query = filterQuery();
+    history.replaceState(null, '', query ? '#vhdb/' + query : '#vhdb');
+  }
+
+  function readLink() {
+    const hash = location.hash.slice(1);
+    if (!sections.length || !hash.startsWith('vhdb/')) return;
+    const text = hash.slice(5);
+    if (text === filterQuery()) return;
+
+    const query = new URLSearchParams(text);
+    const pick = (id, value, fallback) => {
+      const select = document.getElementById(id);
+      select.value = [...select.options].some(option => option.value === value) ? value : fallback;
+    };
+    const show = sections.find(section => slug(section.title) === query.get('show')) || sections[0];
+    pick('section', show.title, sections[0].title);
+    pick('category', query.get('category') || '', '');
+    pick('sort', query.get('sort') || 'date', 'date');
+    reverse = query.get('reverse') === '1';
+    document.getElementById('search').value = query.get('q') || '';
+    limit = step;
+    showCatalog();
+  }
+
+  function filtersChanged() {
+    limit = step;
+    showCatalog();
+    writeLink();
   }
 
   // "2026-11-14T23:48:50Z" -> "2026-11-15 00:48" in the visitor's time zone
@@ -1343,15 +1509,33 @@ ux0:data/AlephOne/Marathon Infinity/</pre>
       showLatest();
       document.getElementById('total').textContent = total;
       showCatalog();
+      readLink();
+      writeLink();
     } catch (error) {
       document.getElementById('count').textContent = 'Could not load the catalog, try reloading the page.';
     }
   }
 
-  document.getElementById('sort').addEventListener('change', showCatalog);
-  document.getElementById('section').addEventListener('change', showCatalog);
-  document.getElementById('category').addEventListener('change', showCatalog);
-  document.getElementById('search').addEventListener('input', showCatalog);
+  document.getElementById('sort').addEventListener('change', () => {
+    reverse = false;
+    filtersChanged();
+  });
+  document.getElementById('section').addEventListener('change', filtersChanged);
+  document.getElementById('category').addEventListener('change', filtersChanged);
+  document.getElementById('search').addEventListener('input', filtersChanged);
+  document.getElementById('more').addEventListener('click', () => {
+    limit += step;
+    showCatalog();
+  });
+  // a click on a column header sorts by it, a second one turns it around
+  document.getElementById('catalog').addEventListener('click', event => {
+    const button = event.target.closest('th button');
+    if (!button) return;
+    const sort = document.getElementById('sort');
+    reverse = sort.value === button.dataset.sort && !reverse;
+    sort.value = button.dataset.sort;
+    filtersChanged();
+  });
   const catalogLoaded = loadCatalog();
 
   showPage(location.hash.slice(1));
